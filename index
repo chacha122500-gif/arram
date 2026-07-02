@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>퇴직금 관리 | HR 통합 운영관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --primary:#01A9E7;
+  --primary-dark:#0186B8;
+  --primary-light:#E6F7FD;
+  --primary-lighter:#F2FBFE;
+  --success:#16A34A;
+  --success-bg:#ECFDF3;
+  --warning:#F59E0B;
+  --warning-bg:#FFFBEB;
+  --danger:#EF4444;
+  --danger-bg:#FEF2F2;
+  --ink:#171B26;
+  --ink-2:#4B5468;
+  --ink-3:#8A93A6;
+  --line:#E7EAF0;
+  --line-2:#EFF1F5;
+  --bg:#F5F7FA;
+  --card:#FFFFFF;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.2;
+  letter-spacing:-0.02em;
+  min-width:1920px;
+}
+button{font-family:inherit;letter-spacing:-0.02em;cursor:pointer;}
+.app{display:flex;min-height:100vh;}
+
+/* ===== SIDEBAR (fixed, unchanged from dashboard) ===== */
+.sidebar{
+  width:260px;flex:0 0 260px;background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:22px 22px 18px;border-bottom:1px solid var(--line-2);}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto;}
+.logo-text{font-size:14.5px;font-weight:700;color:var(--ink);}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:14px 12px;}
+.menu-label{font-size:11px;color:var(--ink-3);font-weight:700;padding:6px 10px 8px;letter-spacing:0.02em;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink-2);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:2px;}
+.nav-item:hover{background:var(--line-2);}
+.nav-item .ic{width:18px;height:18px;flex:0 0 auto;opacity:.75;}
+.nav-item .badge{margin-left:auto;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;}
+.nav-item.active{background:var(--primary-light);color:var(--primary-dark);}
+.nav-item.active .ic{opacity:1;}
+.nav-item.active .badge{background:var(--primary);color:#fff;}
+.nav-sub{margin:2px 0 6px 30px;border-left:1px solid var(--line);padding-left:10px;}
+.nav-sub-item{padding:8px 10px;border-radius:8px;font-size:13px;color:var(--ink-2);font-weight:500;cursor:pointer;}
+.nav-sub-item:hover{background:var(--line-2);}
+.nav-sub-item.current{background:var(--primary);color:#fff;font-weight:700;}
+.sidebar-foot{padding:14px 18px;border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.sidebar-foot .name{font-size:13px;font-weight:700;}
+.sidebar-foot .role{font-size:11.5px;color:var(--ink-3);}
+
+/* ===== MAIN ===== */
+.main{flex:1;min-width:0;padding:24px 28px 60px;}
+
+/* Header */
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:14px;}
+.crumb{font-size:12.5px;color:var(--ink-3);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.crumb span.sep{color:#C7CCD8;}
+.crumb span.cur{color:var(--primary-dark);}
+.page-title{font-size:24px;font-weight:800;color:var(--ink);}
+.header-actions{display:flex;gap:8px;}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:10px;display:flex;align-items:center;gap:6px;transition:.15s;}
+.btn:hover{border-color:var(--primary);color:var(--primary-dark);}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(1,169,231,.28);}
+.btn.primary:hover{background:var(--primary-dark);}
+.btn.ghost{background:var(--primary-lighter);border-color:var(--primary-light);color:var(--primary-dark);}
+
+/* Search card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgba(20,24,40,.03);}
+.search-card{padding:18px 20px;margin-bottom:16px;}
+.search-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.search-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;}
+.search-title .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);}
+.collapse-toggle{font-size:12.5px;color:var(--ink-3);font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer;}
+.search-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11.5px;color:var(--ink-3);font-weight:700;}
+.field input,.field select{
+  border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;color:var(--ink);
+  font-family:inherit;background:#fff;letter-spacing:-0.02em;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+.search-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi-card{padding:18px 20px;position:relative;overflow:hidden;}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.kpi-label{font-size:13px;color:var(--ink-2);font-weight:700;margin-bottom:6px;}
+.kpi-value{font-size:30px;font-weight:800;color:var(--ink);}
+.kpi-value .unit{font-size:14px;font-weight:700;color:var(--ink-3);margin-left:3px;}
+.kpi-trend{font-size:12px;font-weight:700;margin-top:8px;display:flex;align-items:center;gap:4px;}
+.kpi-trend.up{color:var(--success);}
+.kpi-trend.down{color:var(--danger);}
+.kpi-trend .muted{color:var(--ink-3);font-weight:500;}
+.badge-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;}
+.badge-pill.blue{background:var(--primary-light);color:var(--primary-dark);}
+.badge-pill.green{background:var(--success-bg);color:var(--success);}
+.badge-pill.orange{background:var(--warning-bg);color:var(--warning);}
+
+/* Main split */
+.split{display:grid;grid-template-columns:30% 1fr;gap:16px;align-items:start;}
+
+/* Left list panel */
+.list-panel{position:sticky;top:24px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden;}
+.list-head{padding:16px 16px 12px;border-bottom:1px solid var(--line-2);}
+.list-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.list-title{font-size:14.5px;font-weight:800;}
+.list-count{font-size:12px;color:var(--ink-3);font-weight:700;}
+.list-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);}
+.list-search input{border:none;background:transparent;outline:none;font-size:13px;flex:1;font-family:inherit;letter-spacing:-0.02em;}
+.list-filters{display:flex;gap:6px;margin-top:10px;}
+.chip{font-size:11.5px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:8px;display:flex;align-items:center;gap:4px;}
+.chip:hover{border-color:var(--primary);color:var(--primary-dark);}
+.employee-list{overflow-y:auto;flex:1;}
+.emp-row{padding:14px 16px;border-bottom:1px solid var(--line-2);cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;}
+.emp-row:hover{background:var(--primary-lighter);}
+.emp-row.selected{background:var(--primary-light);}
+.emp-row.selected::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);}
+.emp-row-top{display:flex;align-items:center;justify-content:space-between;}
+.emp-name{font-size:14px;font-weight:800;color:var(--ink);}
+.emp-name .no{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-left:6px;}
+.emp-row-mid{font-size:12px;color:var(--ink-2);display:flex;gap:10px;}
+.emp-row-bottom{display:flex;align-items:center;justify-content:space-between;}
+.emp-date{font-size:11.5px;color:var(--ink-3);font-weight:600;}
+.status-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;}
+.status-badge.wait{background:var(--warning-bg);color:var(--warning);}
+.status-badge.done{background:var(--success-bg);color:var(--success);}
+.status-badge.calc{background:var(--primary-light);color:var(--primary-dark);}
+.list-foot{padding:12px 16px;border-top:1px solid var(--line-2);}
+.link-more{font-size:12.5px;color:var(--primary-dark);font-weight:700;text-align:center;display:block;}
+
+/* Right detail panel */
+.detail-panel{display:flex;flex-direction:column;gap:16px;}
+.sticky-bar{position:sticky;top:24px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;}
+.qa-group{display:flex;gap:6px;}
+.qa-btn{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:5px;}
+.qa-btn:hover{border-color:var(--primary);color:var(--primary-dark);}
+.qa-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+
+.timeline{display:flex;align-items:center;gap:0;}
+.tl-step{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;width:96px;}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--ink-3);}
+.tl-step.done .tl-dot{background:var(--success);border-color:var(--success);color:#fff;}
+.tl-step.active .tl-dot{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 4px var(--primary-light);}
+.tl-step.delay .tl-dot{background:var(--warning);border-color:var(--warning);color:#fff;}
+.tl-label{font-size:10.5px;font-weight:700;color:var(--ink-3);white-space:nowrap;}
+.tl-step.done .tl-label{color:var(--success);}
+.tl-step.active .tl-label{color:var(--primary-dark);}
+.tl-line{position:absolute;top:13px;left:-48px;width:96px;height:2px;background:var(--line);z-index:-1;}
+.tl-step.done .tl-line, .tl-step.active .tl-line{background:var(--success);}
+.tl-step:first-child .tl-line{display:none;}
+
+.detail-card{padding:20px 22px;}
+.dc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.dc-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px;}
+.dc-num{width:24px;height:24px;border-radius:7px;background:var(--primary-light);color:var(--primary-dark);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.dc-action{font-size:12.5px;font-weight:700;color:var(--primary-dark);background:var(--primary-lighter);border:1px solid var(--primary-light);padding:7px 13px;border-radius:8px;display:flex;align-items:center;gap:5px;}
+
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 20px;}
+.info-item label{display:block;font-size:11.5px;color:var(--ink-3);font-weight:700;margin-bottom:5px;}
+.info-item .val{font-size:14.5px;font-weight:700;color:var(--ink);}
+.info-item .val.req::after{content:" *";color:var(--danger);}
+
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 20px;}
+.calc-item{background:var(--bg);border-radius:10px;padding:12px 14px;}
+.calc-item label{display:block;font-size:11.5px;color:var(--ink-3);font-weight:700;margin-bottom:6px;}
+.calc-item .val{font-size:17px;font-weight:800;color:var(--ink);}
+
+.amount-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.amount-item{border:1px solid var(--line);border-radius:12px;padding:16px;}
+.amount-item.hl{background:linear-gradient(135deg,var(--primary-lighter),var(--primary-light));border-color:var(--primary-light);}
+.amount-item label{display:block;font-size:12px;color:var(--ink-3);font-weight:700;margin-bottom:8px;}
+.amount-item .val{font-size:19px;font-weight:800;color:var(--ink);}
+.amount-item.hl .val{color:var(--primary-dark);font-size:21px;}
+
+.tax-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch;}
+.tax-item{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;}
+.tax-item label{display:block;font-size:12px;color:var(--ink-3);font-weight:700;margin-bottom:8px;}
+.tax-item .val{font-size:18px;font-weight:800;color:var(--ink);}
+.tax-final{background:var(--primary);border-radius:14px;padding:22px 24px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-top:4px;}
+.tax-final label{font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px;display:block;}
+.tax-final .val{font-size:34px;font-weight:800;}
+.tax-final .icon-circle{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;}
+
+.pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px;}
+.pay-grid .full{grid-column:1/-1;}
+
+.tags-attach{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.attach-chip{font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:9px;display:flex;align-items:center;gap:6px;}
+.memo-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);background:var(--bg);min-height:60px;line-height:1.5;}
+
+svg{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">아</div>
+      <div class="logo-text">(주)아람인테크</div>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="menu-label">메뉴</div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>대시보드</div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 8h5M18.5 5.5v5"/></svg>채용관리<span class="badge">12</span></div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>사업장관리</div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>직원관리</div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>근태관리<span class="badge">3</span></div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l3 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 12h8M8 16h5"/></svg>계약관리<span class="badge">7</span></div>
+
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 6V4h8v2"/></svg>급여관리</div>
+      <div class="nav-sub">
+        <div class="nav-sub-item">급여 정산</div>
+        <div class="nav-sub-item">연말정산</div>
+        <div class="nav-sub-item">기타원천세</div>
+      </div>
+
+      <div class="nav-item active"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M4.5 8.5 12 5l7.5 3.5v7L12 19l-7.5-3.5z"/><path d="M4.5 8.5 12 12l7.5-3.5"/></svg>퇴직금관리</div>
+      <div class="nav-sub">
+        <div class="nav-sub-item current">퇴직금 정산</div>
+        <div class="nav-sub-item">퇴직추가액</div>
+        <div class="nav-sub-item">퇴직연금관리</div>
+      </div>
+
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h6"/></svg>청구관리<span class="badge">2</span></div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M11 20V4M18 20v-7"/></svg>리포트</div>
+      <div class="nav-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>설정</div>
+    </div>
+    <div class="sidebar-foot">
+      <div class="avatar">박</div>
+      <div>
+        <div class="name">박범한</div>
+        <div class="role">인사급여팀 · 담당자</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <div class="crumb">Dashboard <span class="sep">›</span> 퇴직금관리 <span class="sep">›</span> <span class="cur">퇴직금 정산</span></div>
+        <div class="page-title">퇴직금 관리</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>조회</button>
+        <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 0 1 14.9-4M20 12a8 8 0 0 1-14.9 4"/><path d="M18 4v4h-4M6 20v-4h4"/></svg>계산</button>
+        <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>저장</button>
+        <button class="btn primary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v13M6 9l6 6 6-6"/><path d="M4 21h16"/></svg>지급처리</button>
+        <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v2M16 4v2"/></svg>엑셀 다운로드</button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="card search-card" id="searchCard">
+      <div class="search-top">
+        <div class="search-title"><span class="dot"></span>검색 조건</div>
+        <div class="collapse-toggle" onclick="toggleSearch()">
+          <span id="collapseLabel">접기</span>
+          <svg id="collapseIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+      <div id="searchBody">
+        <div class="search-grid">
+          <div class="field"><label>퇴직일</label><input type="text" placeholder="2025-11-01 ~ 2025-11-30"></div>
+          <div class="field"><label>사업장</label><select><option>전체 사업장</option><option>콜센타</option><option>본사</option></select></div>
+          <div class="field"><label>거래처</label><input type="text" placeholder="거래처명 / 코드"></div>
+          <div class="field"><label>사원명</label><input type="text" placeholder="사원명 입력"></div>
+          <div class="field"><label>사번</label><input type="text" placeholder="사번 입력"></div>
+          <div class="field"><label>근무형태</label><select><option>전체</option><option>정규직</option><option>계약직</option></select></div>
+          <div class="field"><label>퇴직구분</label><select><option>전체</option><option>퇴직정산</option><option>중간정산</option></select></div>
+        </div>
+        <div class="search-actions">
+          <button class="btn">초기화</button>
+          <button class="btn primary">조회</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-row">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon" style="background:var(--primary-light)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary-dark)" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+          <span class="badge-pill blue">이번달</span>
+        </div>
+        <div class="kpi-label">이번달 퇴직자</div>
+        <div class="kpi-value">8<span class="unit">명</span></div>
+        <div class="kpi-trend up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>+2명 <span class="muted">전월 대비</span></div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon" style="background:var(--warning-bg)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <span class="badge-pill orange">주의</span>
+        </div>
+        <div class="kpi-label">퇴직금 지급 예정</div>
+        <div class="kpi-value">5<span class="unit">건</span></div>
+        <div class="kpi-trend down"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12l7 7 7-7"/></svg>D-3 이내 3건</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon" style="background:var(--success-bg)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <span class="badge-pill green">정상</span>
+        </div>
+        <div class="kpi-label">지급 완료</div>
+        <div class="kpi-value">3<span class="unit">건</span></div>
+        <div class="kpi-trend up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>+1건 <span class="muted">전월 대비</span></div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon" style="background:var(--primary-light)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary-dark)" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <span class="badge-pill blue">누계</span>
+        </div>
+        <div class="kpi-label">총 지급 예정 금액</div>
+        <div class="kpi-value">1억 8,640<span class="unit">만원</span></div>
+        <div class="kpi-trend"><span class="muted">5건 합산 기준</span></div>
+      </div>
+    </div>
+
+    <!-- Split -->
+    <div class="split">
+
+      <!-- LEFT: employee list -->
+      <div class="card list-panel">
+        <div class="list-head">
+          <div class="list-head-top">
+            <div class="list-title">퇴직자 목록</div>
+            <div class="list-count">전체 84명</div>
+          </div>
+          <div class="list-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" placeholder="사번, 성명 검색">
+          </div>
+          <div class="list-filters">
+            <div class="chip">정렬 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></div>
+            <div class="chip">필터 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></div>
+            <div class="chip">최근 조회</div>
+          </div>
+        </div>
+        <div class="employee-list" id="empList">
+          <div class="emp-row selected" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">김O진<span class="no">2023110087</span></div><span class="status-badge calc">계산완료</span></div>
+            <div class="emp-row-mid"><span>콜센타</span><span>·</span><span>엔에스쇼핑</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-20</span></div>
+          </div>
+          <div class="emp-row" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">이O민<span class="no">2022080034</span></div><span class="status-badge wait">지급대기</span></div>
+            <div class="emp-row-mid"><span>본사</span><span>·</span><span>아람물류</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-18</span></div>
+          </div>
+          <div class="emp-row" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">최O수<span class="no">2021051212</span></div><span class="status-badge done">지급완료</span></div>
+            <div class="emp-row-mid"><span>강남지점</span><span>·</span><span>SK네트웍스</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-10</span></div>
+          </div>
+          <div class="emp-row" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">정O아<span class="no">2020112501</span></div><span class="status-badge wait">지급대기</span></div>
+            <div class="emp-row-mid"><span>인천물류</span><span>·</span><span>쿠팡풀필먼트</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-25</span></div>
+          </div>
+          <div class="emp-row" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">한O우<span class="no">2019033008</span></div><span class="status-badge done">지급완료</span></div>
+            <div class="emp-row-mid"><span>부산지점</span><span>·</span><span>롯데글로벌</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-05</span></div>
+          </div>
+          <div class="emp-row" onclick="selectRow(this)">
+            <div class="emp-row-top"><div class="emp-name">윤O서<span class="no">2018092240</span></div><span class="status-badge calc">계산완료</span></div>
+            <div class="emp-row-mid"><span>대전지점</span><span>·</span><span>한화솔루션</span></div>
+            <div class="emp-row-bottom"><span class="emp-date">퇴직일 2025-11-27</span></div>
+          </div>
+        </div>
+        <div class="list-foot"><span class="link-more">전체 목록 보기 (84) ›</span></div>
+      </div>
+
+      <!-- RIGHT: detail -->
+      <div class="detail-panel">
+
+        <!-- sticky quick action + timeline -->
+        <div class="card sticky-bar">
+          <div class="qa-group">
+            <button class="qa-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 0 1 14.9-4M20 12a8 8 0 0 1-14.9 4"/></svg>계산하기</button>
+            <button class="qa-btn primary"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v13M6 9l6 6 6-6"/></svg>지급처리</button>
+            <button class="qa-btn">수정</button>
+            <button class="qa-btn">저장</button>
+            <button class="qa-btn">출력</button>
+            <button class="qa-btn">엑셀</button>
+          </div>
+          <div class="timeline">
+            <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">퇴직신청</div></div>
+            <div class="tl-step done"><div class="tl-line"></div><div class="tl-dot">✓</div><div class="tl-label">퇴직승인</div></div>
+            <div class="tl-step done"><div class="tl-line"></div><div class="tl-dot">✓</div><div class="tl-label">퇴직금계산</div></div>
+            <div class="tl-step active"><div class="tl-line"></div><div class="tl-dot">4</div><div class="tl-label">세금계산</div></div>
+            <div class="tl-step"><div class="tl-line"></div><div class="tl-dot">5</div><div class="tl-label">지급승인</div></div>
+            <div class="tl-step"><div class="tl-line"></div><div class="tl-dot">6</div><div class="tl-label">지급완료</div></div>
+          </div>
+        </div>
+
+        <!-- Card 1: 기본정보 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">1</span>기본정보</div>
+          </div>
+          <div class="info-grid">
+            <div class="info-item"><label>사번</label><div class="val">2023110087</div></div>
+            <div class="info-item"><label>성명</label><div class="val">김O진</div></div>
+            <div class="info-item"><label>사업장</label><div class="val">콜센타</div></div>
+            <div class="info-item"><label>거래처</label><div class="val">엔에스쇼핑 (20120005)</div></div>
+            <div class="info-item"><label>입사일</label><div class="val">2023-11-15</div></div>
+            <div class="info-item"><label>퇴사일</label><div class="val req">2025-11-20</div></div>
+            <div class="info-item"><label>근속기간</label><div class="val">2년 0월 6일</div></div>
+            <div class="info-item"><label>퇴직사유</label><div class="val">자발적퇴직</div></div>
+          </div>
+        </div>
+
+        <!-- Card 2: 퇴직금 계산 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">2</span>퇴직금 계산</div>
+            <div class="dc-action"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 0 1 14.9-4M20 12a8 8 0 0 1-14.9 4"/><path d="M18 4v4h-4M6 20v-4h4"/></svg>자동 계산</div>
+          </div>
+          <div class="calc-grid">
+            <div class="calc-item"><label>평균임금</label><div class="val">6,780,810원</div></div>
+            <div class="calc-item"><label>평균일급</label><div class="val">73,704원</div></div>
+            <div class="calc-item"><label>근속일수</label><div class="val">737일</div></div>
+            <div class="calc-item"><label>근속연수</label><div class="val">3년</div></div>
+            <div class="calc-item"><label>제외일수</label><div class="val">0일</div></div>
+            <div class="calc-item"><label>가산일수</label><div class="val">0일</div></div>
+            <div class="calc-item"><label>지급률</label><div class="val">100%</div></div>
+            <div class="calc-item"><label>산정일수</label><div class="val">737일</div></div>
+          </div>
+        </div>
+
+        <!-- Card 3: 퇴직금 산정 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">3</span>퇴직금 산정</div>
+          </div>
+          <div class="amount-grid">
+            <div class="amount-item"><label>중간정산</label><div class="val">0원</div></div>
+            <div class="amount-item"><label>추가 지급</label><div class="val">0원</div></div>
+            <div class="amount-item"><label>비과세</label><div class="val">0원</div></div>
+            <div class="amount-item hl"><label>퇴직금 (지급 대상 금액)</label><div class="val">4,464,672원</div></div>
+          </div>
+        </div>
+
+        <!-- Card 4: 세금 계산 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">4</span>세금 계산</div>
+          </div>
+          <div class="tax-row">
+            <div class="tax-item"><label>소득세</label><div class="val">12,340원</div></div>
+            <div class="tax-item"><label>지방소득세</label><div class="val">1,230원</div></div>
+            <div class="tax-item"><label>기타 공제</label><div class="val">0원</div></div>
+            <div class="tax-item"><label>퇴직소득과세표준</label><div class="val">0원</div></div>
+          </div>
+          <div class="tax-final">
+            <div>
+              <label>실 지급액</label>
+              <div class="val">4,451,102원</div>
+            </div>
+            <div class="icon-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+          </div>
+        </div>
+
+        <!-- Card 5: 지급 정보 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">5</span>지급 정보</div>
+          </div>
+          <div class="pay-grid">
+            <div class="info-item"><label>은행</label><div class="val">KEB하나은행</div></div>
+            <div class="info-item"><label>계좌번호</label><div class="val">2XX-XXXXXX-XXX</div></div>
+            <div class="info-item"><label>예금주</label><div class="val">김O진</div></div>
+            <div class="info-item"><label>지급 예정일</label><div class="val req">2025-11-27</div></div>
+            <div class="info-item"><label>지급 상태</label><div class="val"><span class="status-badge wait">지급대기</span></div></div>
+            <div class="info-item full"><label>지급 메모</label><div class="memo-box">퇴직연금(DC형) 계좌로 이체 예정. 입금 전 사업자등록번호(201-81-33990) 확인 필요.</div></div>
+          </div>
+        </div>
+
+        <!-- Card 6: 기타사항 -->
+        <div class="card detail-card">
+          <div class="dc-head">
+            <div class="dc-title"><span class="dc-num">6</span>기타사항</div>
+          </div>
+          <div class="info-item" style="margin-bottom:14px;"><label>메모</label>
+            <div class="memo-box">퇴직금 정산완료, 연금계좌 입금 확인 후 최종 종료 처리 예정.</div>
+          </div>
+          <div class="info-item" style="margin-bottom:14px;"><label>비고</label>
+            <div class="memo-box">특이사항 없음</div>
+          </div>
+          <div class="info-item">
+            <label>첨부파일</label>
+            <div class="tags-attach">
+              <div class="attach-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>퇴직금산정서.pdf</div>
+              <div class="attach-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>퇴직소득원천징수영수증.pdf</div>
+              <div class="attach-chip" style="color:var(--primary-dark);border-color:var(--primary-light);background:var(--primary-lighter);">+ 파일 추가</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function toggleSearch(){
+  const body = document.getElementById('searchBody');
+  const label = document.getElementById('collapseLabel');
+  const icon = document.getElementById('collapseIcon');
+  const collapsed = body.style.display === 'none';
+  body.style.display = collapsed ? '' : 'none';
+  label.textContent = collapsed ? '접기' : '펼치기';
+  icon.style.transform = collapsed ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+function selectRow(el){
+  document.querySelectorAll('.emp-row').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+
+</html>
+</body>
+ 
